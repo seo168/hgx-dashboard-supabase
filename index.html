@@ -1499,23 +1499,16 @@
     .finance-day-card:nth-child(even) h4{background:#315b82}
     .finance-day-card:nth-child(even) tbody tr > *{background:#edf5fd}
     .finance-day-card .finance-daily-success-table tbody:nth-of-type(even) tr > *{background:#e1edf9}
-    .finance-day-card .finance-daily-success-table tbody + tbody tr:first-child > *{border-top:3px solid #7897b9}
-    .finance-day-card .finance-daily-success-table tbody th[scope="rowgroup"]{background:#cbdff4;color:#163858;border-left:4px solid #315b82;font-size:.82rem;font-weight:750}
+    .finance-day-card .finance-daily-success-table tbody + tbody tr:first-child > *{border-top:2px solid #b5cadf}
+    .finance-day-card .finance-daily-success-table tbody th[scope="rowgroup"]{background:#cbdff4;color:#163858;border-left:2px solid #829fbe;font-size:.82rem;font-weight:750}
     .finance-day-card .finance-daily-success-table tbody:nth-of-type(even) th[scope="rowgroup"]{background:#bcd4ee}
-    .finance-day-card .finance-daily-success-table tbody:hover tr > *{
-      background:#c5daf1!important;color:#163858;
-    }
-    .finance-day-card .finance-daily-success-table tbody:hover tr:first-child > *{
-      box-shadow:inset 0 2px #315b82;
-    }
-    .finance-day-card .finance-daily-success-table tbody:hover tr:last-child > *{
-      box-shadow:inset 0 -2px #315b82;
-    }
-    .finance-day-card .finance-daily-success-table tbody:hover tr:first-child > [rowspan]{
-      box-shadow:inset 0 2px #315b82,inset 0 -2px #315b82;
-    }
-    .finance-day-card .finance-daily-success-table tbody:hover tr:first-child > td[rowspan]:last-child{
-      box-shadow:inset 0 2px #315b82,inset 0 -2px #315b82,inset -2px 0 #315b82;
+    .finance-day-card .finance-daily-success-table tbody:hover tr > *{background:#eef5fc!important}
+    .finance-day-card .finance-daily-success-table tbody:hover th[scope="rowgroup"]{background:#ddebf8!important}
+    .finance-daily-success-table .finance-cell-value{display:inline-block;transition:transform 160ms ease-out}
+    .finance-daily-success-table tbody tr > :hover > .finance-cell-value{transform:scale(1.08)}
+    @media (prefers-reduced-motion:reduce){
+      .finance-daily-success-table .finance-cell-value{transition:none}
+      .finance-daily-success-table tbody tr > :hover > .finance-cell-value{transform:none}
     }
     .finance-day-card .finance-hourly-table-wrap{border:0;border-radius:0}
     .finance-hourly-table .surplus-average-row td{position:sticky;bottom:0;z-index:2;background:#eaf2fb!important;border-top:2px solid #b9cee5;color:#23364d;font-weight:700}.finance-hourly-table .surplus-average-row td:first-child{z-index:3;background:#dfeaf6!important}
@@ -6758,9 +6751,9 @@
             const channelOrders = channelRows.reduce((sum, row) => sum + getFinanceOrders(row), 0);
             const channelSuccess = channelRows.reduce((sum, row) => sum + getFinanceSuccess(row), 0);
             const channelAmount = channelRows.reduce((sum, row) => sum + getFinanceAmount(row), 0);
-            const leading = index === 0 ? `<th scope="rowgroup" rowspan="${span}">${esc(platform)}</th><td rowspan="${span}">${esc(date)}</td><td rowspan="${span}">${fmtMoney(amount)}</td>` : '';
-            const trailing = index === 0 ? `<td rowspan="${span}">${percent(success, orders)}</td>` : '';
-            return `<tr>${leading}<td>${channel}</td><td>${fmtNumber(channelOrders)}</td><td>${fmtNumber(channelSuccess)}</td><td>${fmtMoney(channelAmount)}</td><td>${percent(channelSuccess, channelOrders)}</td><td>${percent(channelAmount, amount)}</td>${trailing}</tr>`;
+            const leading = index === 0 ? `<th scope="rowgroup" rowspan="${span}"><span class="finance-cell-value">${esc(platform)}</span></th><td rowspan="${span}"><span class="finance-cell-value">${esc(date)}</span></td><td rowspan="${span}"><span class="finance-cell-value">${fmtMoney(amount)}</span></td>` : '';
+            const trailing = index === 0 ? `<td rowspan="${span}"><span class="finance-cell-value">${percent(success, orders)}</span></td>` : '';
+            return `<tr>${leading}<td><span class="finance-cell-value">${channel}</span></td><td><span class="finance-cell-value">${fmtNumber(channelOrders)}</span></td><td><span class="finance-cell-value">${fmtNumber(channelSuccess)}</span></td><td><span class="finance-cell-value">${fmtMoney(channelAmount)}</span></td><td><span class="finance-cell-value">${percent(channelSuccess, channelOrders)}</span></td><td><span class="finance-cell-value">${percent(channelAmount, amount)}</span></td>${trailing}</tr>`;
           }).join('') + '</tbody>';
           if (!rowsByDate.has(date)) rowsByDate.set(date, []);
           rowsByDate.get(date).push(platformBody);
