@@ -1494,12 +1494,12 @@
     .finance-hourly-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.finance-hourly-meta span{padding:5px 9px;border:1px solid #e1e8f0;border-radius:6px;background:#f7f9fc;color:#64748b;font-size:.66rem}.finance-hourly-table-wrap{max-width:100%;overflow:auto;border:1px solid #dfe7f0;border-radius:9px}.finance-hourly-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}.finance-hourly-table th,.finance-hourly-table td{min-width:82px;height:38px;padding:7px 9px;border-right:1px solid #e7edf4;border-bottom:1px solid #e7edf4;text-align:center;font-size:.68rem;white-space:nowrap}.finance-hourly-table thead th{position:sticky;top:0;z-index:3;background:#edf3fa;color:#40536b;font-weight:600}.finance-hourly-table th:first-child,.finance-hourly-table td:first-child{position:sticky;left:0;z-index:2;min-width:125px;text-align:left;background:#f8fafc;color:#26364b;font-weight:600}.finance-hourly-table thead th:first-child{z-index:4;background:#e8f0f8}.finance-hourly-table td.rate-low{color:#ef4056}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#334e68}.finance-hourly-table td.surplus-negative{color:#ef4056;background:#fff7f8}.finance-hourly-table td.surplus-low{color:#d97706}.finance-hourly-table td.surplus-good{color:#15803d}.finance-hourly-table tbody tr:hover td{background:#f5f9ff}.finance-hourly-table tbody tr:hover td:first-child{background:#edf5ff}.finance-hourly-empty{padding:54px 20px!important;color:#8290a3!important;text-align:center!important;background:#fff!important}
     .finance-daily-success-table tbody + tbody tr:first-child > *{border-top:2px solid #dfe7f0}
     .finance-daily-success-table td:first-child{position:static;min-width:82px;text-align:center;background:inherit;font-weight:inherit}
-    .finance-daily-success-table tbody.finance-date-even{--date-fill:#fff;--date-header:#163858}
-    .finance-daily-success-table tbody.finance-date-odd{--date-fill:#eaf3fc;--date-header:#244e75}
-    .finance-daily-success-table tbody.finance-date-even tr > *,
-    .finance-daily-success-table tbody.finance-date-odd tr > *{background:var(--date-fill);color:#172b45}
-    .finance-daily-success-table .finance-daily-date-row th:first-child{position:static;background:var(--date-header);color:#fff;border-top:10px solid #fff;padding:10px 14px;text-align:left;font-size:.9rem;font-weight:700}
-    .finance-daily-success-table th[scope="rowgroup"]{background:#f8fafc}
+    .finance-daily-success-list{display:grid;gap:24px}
+    .finance-day-card{min-width:0;overflow:hidden;border:1px solid #8da8c5;border-radius:10px}
+    .finance-day-card h4{margin:0;padding:12px 16px;background:#163858;color:#fff;font-size:1rem;font-weight:700}
+    .finance-day-card:nth-child(even) h4{background:#315b82}
+    .finance-day-card:nth-child(even) tbody tr > *{background:#edf5fd}
+    .finance-day-card .finance-hourly-table-wrap{border:0;border-radius:0}
     .finance-hourly-table .surplus-average-row td{position:sticky;bottom:0;z-index:2;background:#eaf2fb!important;border-top:2px solid #b9cee5;color:#23364d;font-weight:700}.finance-hourly-table .surplus-average-row td:first-child{z-index:3;background:#dfeaf6!important}
     .finance-hourly-table td.rate-zero{color:#111827}.finance-hourly-table td.rate-low{color:#dc2626}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#15803d}.finance-hourly-rate{font-weight:700}.finance-hourly-table td.rate-zero .finance-hourly-rate{color:#111827!important}.finance-hourly-table td.rate-low .finance-hourly-rate{color:#dc2626!important}.finance-hourly-table td.rate-mid .finance-hourly-rate{color:#d97706!important}.finance-hourly-table td.rate-good .finance-hourly-rate{color:#15803d!important}.finance-hourly-trend{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;font-size:.58rem}.finance-hourly-trend-up{color:#16a34a}.finance-hourly-trend-down{color:#dc2626}.finance-hourly-page-title,.finance-hourly-page-title i{color:#111827!important}
     .finance-hourly-table td.surplus-low{color:#dc2626!important;background:#fff7f7}.finance-hourly-table td.surplus-good{color:#15803d!important;background:#f5fff8}.surplus-value{color:inherit!important;font-weight:700}.surplus-trend{display:inline-flex;align-items:center;justify-content:center;margin-left:5px;font-size:.62rem}.surplus-trend-up{color:#16a34a}.surplus-trend-down{color:#dc2626}.surplus-trend-flat{color:#94a3b8}
@@ -2496,12 +2496,7 @@
             <div class="finance-hourly-filter-actions"><button type="button" onclick="loadFinanceDailySuccess()"><i class="fas fa-magnifying-glass"></i> 查询</button></div>
           </div>
           <div class="finance-hourly-meta" id="financeDailySuccessStatus" role="status"></div>
-          <div class="finance-hourly-table-wrap">
-            <table id="financeDailySuccessTable" class="finance-hourly-table finance-daily-success-table">
-              <thead><tr><th scope="col">盘口</th><th scope="col">日期</th><th scope="col">总充值成功金额</th><th scope="col">渠道</th><th scope="col">总订单</th><th scope="col">成功</th><th scope="col">金额</th><th scope="col">成功率</th><th scope="col">金额占比</th><th scope="col">平均成功率</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
+          <div class="finance-daily-success-list" id="financeDailySuccessList"></div>
         </div>
         <div class="finance-hourly-panel" id="payoutSurplusMatrix" style="display:none">
           <div class="finance-hourly-head"><div class="finance-hourly-title"><strong><i class="fas fa-percent"></i> 平台盈余率</strong><span>（总充值金额 − 总提现金额）÷ 总充值金额 × 100%</span></div></div>
@@ -6679,14 +6674,13 @@
     async function loadFinanceDailySuccess() {
       const input = document.getElementById('financeDailySuccessDate');
       const status = document.getElementById('financeDailySuccessStatus');
-      const table = document.getElementById('financeDailySuccessTable');
+      const list = document.getElementById('financeDailySuccessList');
       if (!input.value) input.value = getRelativeISODate(activeGlobalDate, 0);
       const end = input.value;
       const start = getRelativeISODate(end, -29);
       const request = ++financeDailySuccessRequest;
       const showMessage = message => {
-        Array.from(table.tBodies).forEach(body => body.remove());
-        table.insertAdjacentHTML('beforeend', `<tbody><tr><td colspan="10" class="finance-hourly-empty">${esc(message)}</td></tr></tbody>`);
+        list.innerHTML = `<div class="finance-hourly-empty">${esc(message)}</div>`;
       };
       status.textContent = '';
       showMessage('正在读取数据…');
@@ -6711,8 +6705,6 @@
 
       const platforms = new Set();
       let groupCount = 0;
-      let dateIndex = -1;
-      let previousDate;
       const appendRows = dailyRows => {
         const byPlatformDate = new Map();
         for (const row of mapFinanceDailyRows(dailyRows.filter(row => row.platform)).filter(isFinanceRowReliable)) {
@@ -6724,10 +6716,8 @@
         }
         const entries = [...byPlatformDate.values()].sort((a, b) =>
           b.date.localeCompare(a.date) || a.platform.localeCompare(b.platform, undefined, {numeric: true}));
-        const groups = entries.map(({date, platform, rows}) => {
-          const startsDate = date !== previousDate;
-          if (startsDate) dateIndex++;
-          previousDate = date;
+        const rowsByDate = new Map();
+        for (const {date, platform, rows} of entries) {
           platforms.add(platform);
           const details = rows.filter(row => /^RECHARGE\|/i.test(getFinanceChannel(row)));
           const detailTypes = new Set(details.map(row => normalizeChannelName(getFinanceChannel(row))));
@@ -6742,10 +6732,7 @@
           const hasOther = detail.some(row => !channels.includes(normalizeChannelName(getFinanceChannel(row))));
           const visibleChannels = hasOther ? [...channels, '其他'] : channels;
           const span = visibleChannels.length;
-          const dateHeader = startsDate ?
-            `<tr class="finance-daily-date-row"><th colspan="10"><i class="fas fa-calendar-days" aria-hidden="true"></i> <time datetime="${esc(date)}">${esc(date)}</time></th></tr>` : '';
-          const band = dateIndex % 2 === 0 ? 'finance-date-even' : 'finance-date-odd';
-          return `<tbody class="${band}">` + dateHeader + visibleChannels.map((channel, index) => {
+          const platformBody = '<tbody>' + visibleChannels.map((channel, index) => {
             const channelRows = detail.filter(row => {
               const type = normalizeChannelName(getFinanceChannel(row));
               return channel === '其他' ? !channels.includes(type) : type === channel;
@@ -6757,12 +6744,26 @@
             const trailing = index === 0 ? `<td rowspan="${span}">${percent(success, orders)}</td>` : '';
             return `<tr>${leading}<td>${channel}</td><td>${fmtNumber(channelOrders)}</td><td>${fmtNumber(channelSuccess)}</td><td>${fmtMoney(channelAmount)}</td><td>${percent(channelSuccess, channelOrders)}</td><td>${percent(channelAmount, amount)}</td>${trailing}</tr>`;
           }).join('') + '</tbody>';
-        });
+          if (!rowsByDate.has(date)) rowsByDate.set(date, []);
+          rowsByDate.get(date).push(platformBody);
+        }
 
-        if (!groups.length) return;
-        if (!groupCount) Array.from(table.tBodies).forEach(body => body.remove());
-        table.insertAdjacentHTML('beforeend', groups.join(''));
-        groupCount += groups.length;
+        if (!entries.length) return;
+        if (!groupCount) list.replaceChildren();
+        const headings = `<thead><tr><th scope="col">盘口</th><th scope="col">日期</th><th scope="col">总充值成功金额</th><th scope="col">渠道</th><th scope="col">总订单</th><th scope="col">成功</th><th scope="col">金额</th><th scope="col">成功率</th><th scope="col">金额占比</th><th scope="col">平均成功率</th></tr></thead>`;
+        for (const [date, bodies] of rowsByDate) {
+          const headingId = `finance-day-${date}`;
+          list.insertAdjacentHTML('beforeend', `
+            <section class="finance-day-card" aria-labelledby="${headingId}">
+              <h4 id="${headingId}"><i class="fas fa-calendar-days" aria-hidden="true"></i> <time datetime="${esc(date)}">${esc(date)}</time> · ${bodies.length} 个盘口</h4>
+              <div class="finance-hourly-table-wrap">
+                <table class="finance-hourly-table finance-daily-success-table" aria-labelledby="${headingId}">
+                  ${headings}${bodies.join('')}
+                </table>
+              </div>
+            </section>`);
+        }
+        groupCount += entries.length;
       };
 
       try {
