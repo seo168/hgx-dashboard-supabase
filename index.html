@@ -1504,10 +1504,20 @@
     .finance-day-card .finance-daily-success-table tbody:nth-of-type(even) th[scope="rowgroup"]{background:#bcd4ee}
     .finance-day-card .finance-daily-success-table tbody:hover tr > *{background:#eef5fc!important}
     .finance-day-card .finance-daily-success-table tbody:hover th[scope="rowgroup"]{background:#ddebf8!important}
-    .finance-daily-success-table .finance-cell-value{display:inline-block;transition:transform 160ms ease-out}
+    .finance-day-card .finance-daily-success-table tbody tr > *{position:relative}
+    .finance-daily-success-table tbody tr > *::before{
+      content:"";position:absolute;inset:1px;pointer-events:none;border-radius:4px;
+      background:#dcebf9;box-shadow:0 0 0 1px #adc7e0;
+      opacity:0;transition:opacity 160ms ease-out,transform 160ms ease-out;
+    }
+    .finance-day-card .finance-daily-success-table tbody tr > :hover{z-index:1}
+    .finance-daily-success-table tbody tr > :hover::before{opacity:1;transform:scale(1.025)}
+    .finance-daily-success-table .finance-cell-value{position:relative;display:inline-block;transition:transform 160ms ease-out}
     .finance-daily-success-table tbody tr > :hover > .finance-cell-value{transform:scale(1.08)}
     @media (prefers-reduced-motion:reduce){
-      .finance-daily-success-table .finance-cell-value{transition:none}
+      .finance-daily-success-table .finance-cell-value,
+      .finance-daily-success-table tbody tr > *::before{transition:none}
+      .finance-daily-success-table tbody tr > :hover::before{transform:none}
       .finance-daily-success-table tbody tr > :hover > .finance-cell-value{transform:none}
     }
     .finance-day-card .finance-hourly-table-wrap{border:0;border-radius:0}
