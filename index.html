@@ -4603,7 +4603,7 @@
       if(surplusMatrix)surplusMatrix.style.display=isPayoutSurplus?'block':'none';
       if (title) {
         title.innerHTML = `<i class="fas ${meta.icon}"></i> ${meta.label} · ${isFinanceDailySuccess?'印度盘口成功率合并':dataLabel}`;
-        title.classList.toggle('finance-hourly-page-title',isFinanceHourly);
+        title.classList.toggle('finance-hourly-page-title',isFinanceHourly||isFinanceDailySuccess);
       }
       if (name) name.innerText = `${meta.label} ${dataLabel}`;
       if(isFinanceHourly)loadFinanceHourlyMatrix();
