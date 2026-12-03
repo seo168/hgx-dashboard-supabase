@@ -1494,6 +1494,7 @@
     .finance-hourly-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.finance-hourly-meta span{padding:5px 9px;border:1px solid #e1e8f0;border-radius:6px;background:#f7f9fc;color:#64748b;font-size:.66rem}.finance-hourly-table-wrap{max-width:100%;overflow:auto;border:1px solid #dfe7f0;border-radius:9px}.finance-hourly-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}.finance-hourly-table th,.finance-hourly-table td{min-width:82px;height:38px;padding:7px 9px;border-right:1px solid #e7edf4;border-bottom:1px solid #e7edf4;text-align:center;font-size:.68rem;white-space:nowrap}.finance-hourly-table thead th{position:sticky;top:0;z-index:3;background:#edf3fa;color:#40536b;font-weight:600}.finance-hourly-table th:first-child,.finance-hourly-table td:first-child{position:sticky;left:0;z-index:2;min-width:125px;text-align:left;background:#f8fafc;color:#26364b;font-weight:600}.finance-hourly-table thead th:first-child{z-index:4;background:#e8f0f8}.finance-hourly-table td.rate-low{color:#ef4056}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#334e68}.finance-hourly-table td.surplus-negative{color:#ef4056;background:#fff7f8}.finance-hourly-table td.surplus-low{color:#d97706}.finance-hourly-table td.surplus-good{color:#15803d}.finance-hourly-table tbody tr:hover td{background:#f5f9ff}.finance-hourly-table tbody tr:hover td:first-child{background:#edf5ff}.finance-hourly-empty{padding:54px 20px!important;color:#8290a3!important;text-align:center!important;background:#fff!important}
     .finance-daily-success-table tbody + tbody tr:first-child > *{border-top:2px solid #dfe7f0}
     .finance-daily-success-table td:first-child{position:static;min-width:82px;text-align:center;background:inherit;font-weight:inherit}
+    .finance-daily-success-table .finance-daily-date-row th{background:#e2edf9;color:#172b45}
     .finance-daily-success-table th[scope="rowgroup"]{background:#f8fafc}
     .finance-hourly-table .surplus-average-row td{position:sticky;bottom:0;z-index:2;background:#eaf2fb!important;border-top:2px solid #b9cee5;color:#23364d;font-weight:700}.finance-hourly-table .surplus-average-row td:first-child{z-index:3;background:#dfeaf6!important}
     .finance-hourly-table td.rate-zero{color:#111827}.finance-hourly-table td.rate-low{color:#dc2626}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#15803d}.finance-hourly-rate{font-weight:700}.finance-hourly-table td.rate-zero .finance-hourly-rate{color:#111827!important}.finance-hourly-table td.rate-low .finance-hourly-rate{color:#dc2626!important}.finance-hourly-table td.rate-mid .finance-hourly-rate{color:#d97706!important}.finance-hourly-table td.rate-good .finance-hourly-rate{color:#15803d!important}.finance-hourly-trend{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;font-size:.58rem}.finance-hourly-trend-up{color:#16a34a}.finance-hourly-trend-down{color:#dc2626}.finance-hourly-page-title,.finance-hourly-page-title i{color:#111827!important}
@@ -2487,7 +2488,7 @@
         </div>
         <div class="finance-hourly-panel" id="financeDailySuccess" style="display:none">
           <div class="finance-hourly-filters">
-            <div class="finance-hourly-filter"><label for="financeDailySuccessDate">数据日期</label><input type="date" id="financeDailySuccessDate"></div>
+            <div class="finance-hourly-filter"><label for="financeDailySuccessDate">截止日期（最近30天）</label><input type="date" id="financeDailySuccessDate"></div>
             <div class="finance-hourly-filter-actions"><button type="button" onclick="loadFinanceDailySuccess()"><i class="fas fa-magnifying-glass"></i> 查询</button></div>
           </div>
           <div class="finance-hourly-meta" id="financeDailySuccessStatus" role="status"></div>
@@ -5930,8 +5931,8 @@
 
     async function fetchFinanceDateRange(startDate,endDate) {
       const rows=[];
-      for(let from=0;from<20000;from+=1000){
-        const {data,error}=await supabaseClient.from('finance_daily').select('*').gte('report_date',startDate).lte('report_date',endDate).order('report_date',{ascending:false}).range(from,from+999);
+      for(let from=0;;from+=1000){
+        const {data,error}=await supabaseClient.from('finance_daily').select('*').gte('report_date',startDate).lte('report_date',endDate).order('report_date',{ascending:false}).order('platform').order('channel').range(from,from+999);
         if(error)throw error;rows.push(...(data||[]));if(!data||data.length<1000)break;
       }
       return rows;
@@ -6676,7 +6677,8 @@
       const status = document.getElementById('financeDailySuccessStatus');
       const table = document.getElementById('financeDailySuccessTable');
       if (!input.value) input.value = getRelativeISODate(activeGlobalDate, 0);
-      const date = input.value;
+      const end = input.value;
+      const start = getRelativeISODate(end, -29);
       const request = ++financeDailySuccessRequest;
       const showMessage = message => {
         Array.from(table.tBodies).forEach(body => body.remove());
@@ -6685,46 +6687,61 @@
       status.textContent = '';
       showMessage('正在读取数据…');
 
-      const platformOrder = ['66GAME','YYGAME','XX7','XX6','XX5','YY9','PE7','W5W','ZONO'];
       const channels = ['唤醒','扫码','原生'];
       const percent = (part, total) => fmtRate(total ? part / total * 100 : 0);
       try {
-        const dailyRows = await fetchFinanceDateRange(date, date);
-        const rows = mapFinanceDailyRows(dailyRows.filter(row => platformOrder.includes(row.platform)
-          && (row.channel === 'ALL' || channels.includes(row.channel) || /^RECHARGE\|/i.test(row.channel))))
-          .filter(isFinanceRowReliable);
+        const dailyRows = await fetchFinanceDateRange(start, end);
         if (request !== financeDailySuccessRequest) return;
-        const platformRows = rows.filter(row => !channels.includes(getFinanceChannel(row))
-          || !rows.some(detail => getFinancePlatform(detail) === getFinancePlatform(row)
-            && /^RECHARGE\|/i.test(getFinanceChannel(detail))
-            && normalizeChannelName(getFinanceChannel(detail)) === getFinanceChannel(row)));
-        const summaryRows = getFinanceDepositSummaryRows(platformRows);
-        const groups = platformOrder.map(platform => {
-          const totals = summaryRows.filter(row => getFinancePlatform(row) === platform);
-          if (!totals.length) return '';
+
+        const byPlatformDate = new Map();
+        const rechargeRows = dailyRows.filter(row => row.platform
+          && (row.channel === 'ALL' || channels.includes(row.channel) || /^RECHARGE\|/i.test(row.channel)));
+        for (const row of mapFinanceDailyRows(rechargeRows).filter(isFinanceRowReliable)) {
+          const date = canonicalPayoutDate(getFinanceDate(row));
+          const platform = getFinancePlatform(row);
+          const key = `${date}|${platform}`;
+          if (!byPlatformDate.has(key)) byPlatformDate.set(key, { date, platform, rows: [] });
+          byPlatformDate.get(key).rows.push(row);
+        }
+        const entries = [...byPlatformDate.values()].sort((a, b) =>
+          b.date.localeCompare(a.date) || a.platform.localeCompare(b.platform, undefined, {numeric: true}));
+        const groups = entries.map(({date, platform, rows}, position) => {
+          const details = rows.filter(row => /^RECHARGE\|/i.test(getFinanceChannel(row)));
+          const detailTypes = new Set(details.map(row => normalizeChannelName(getFinanceChannel(row))));
+          const platformRows = rows.filter(row => !channels.includes(getFinanceChannel(row))
+            || !detailTypes.has(getFinanceChannel(row)));
+          const totals = getFinanceDepositSummaryRows(platformRows);
           const amount = totals.reduce((sum, row) => sum + getFinanceAmount(row), 0);
           const orders = totals.reduce((sum, row) => sum + getFinanceOrders(row), 0);
           const success = totals.reduce((sum, row) => sum + getFinanceSuccess(row), 0);
           const detail = platformRows.filter(row => getFinancePlatform(row) === platform
             && getFinanceChannel(row) !== 'ALL');
-          return '<tbody>' + channels.map((channel, index) => {
-            const channelRows = detail.filter(row => normalizeChannelName(getFinanceChannel(row)) === channel);
+          const hasOther = detail.some(row => !channels.includes(normalizeChannelName(getFinanceChannel(row))));
+          const visibleChannels = hasOther ? [...channels, '其他'] : channels;
+          const span = visibleChannels.length;
+          const dateHeader = entries[position - 1]?.date === date ? '' :
+            `<tr class="finance-daily-date-row"><th colspan="10">${esc(date)}</th></tr>`;
+          return '<tbody>' + dateHeader + visibleChannels.map((channel, index) => {
+            const channelRows = detail.filter(row => {
+              const type = normalizeChannelName(getFinanceChannel(row));
+              return channel === '其他' ? !channels.includes(type) : type === channel;
+            });
             const channelOrders = channelRows.reduce((sum, row) => sum + getFinanceOrders(row), 0);
             const channelSuccess = channelRows.reduce((sum, row) => sum + getFinanceSuccess(row), 0);
             const channelAmount = channelRows.reduce((sum, row) => sum + getFinanceAmount(row), 0);
-            const leading = index === 0 ? `<th scope="rowgroup" rowspan="3">${esc(platform)}</th><td rowspan="3">${esc(date)}</td><td rowspan="3">${fmtMoney(amount)}</td>` : '';
-            const trailing = index === 0 ? `<td rowspan="3">${percent(success, orders)}</td>` : '';
+            const leading = index === 0 ? `<th scope="rowgroup" rowspan="${span}">${esc(platform)}</th><td rowspan="${span}">${esc(date)}</td><td rowspan="${span}">${fmtMoney(amount)}</td>` : '';
+            const trailing = index === 0 ? `<td rowspan="${span}">${percent(success, orders)}</td>` : '';
             return `<tr>${leading}<td>${channel}</td><td>${fmtNumber(channelOrders)}</td><td>${fmtNumber(channelSuccess)}</td><td>${fmtMoney(channelAmount)}</td><td>${percent(channelSuccess, channelOrders)}</td><td>${percent(channelAmount, amount)}</td>${trailing}</tr>`;
           }).join('') + '</tbody>';
-        }).filter(Boolean);
+        });
 
         if (!groups.length) {
-          showMessage('该日期暂无充值数据');
+          showMessage('该日期范围暂无充值数据');
           return;
         }
         Array.from(table.tBodies).forEach(body => body.remove());
         table.insertAdjacentHTML('beforeend', groups.join(''));
-        status.textContent = `${date} · ${groups.length} 个盘口`;
+        status.textContent = `${start}–${end} · ${new Set(entries.map(entry => entry.platform)).size} 个盘口 · ${groups.length} 条盘口日记录`;
       } catch (error) {
         if (request === financeDailySuccessRequest) showMessage(`读取失败：${error.message || error}`);
       }
