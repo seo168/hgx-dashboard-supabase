@@ -1494,11 +1494,11 @@
     .finance-hourly-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.finance-hourly-meta span{padding:5px 9px;border:1px solid #e1e8f0;border-radius:6px;background:#f7f9fc;color:#64748b;font-size:.66rem}.finance-hourly-table-wrap{max-width:100%;overflow:auto;border:1px solid #dfe7f0;border-radius:9px}.finance-hourly-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}.finance-hourly-table th,.finance-hourly-table td{min-width:82px;height:38px;padding:7px 9px;border-right:1px solid #e7edf4;border-bottom:1px solid #e7edf4;text-align:center;font-size:.68rem;white-space:nowrap}.finance-hourly-table thead th{position:sticky;top:0;z-index:3;background:#edf3fa;color:#40536b;font-weight:600}.finance-hourly-table th:first-child,.finance-hourly-table td:first-child{position:sticky;left:0;z-index:2;min-width:125px;text-align:left;background:#f8fafc;color:#26364b;font-weight:600}.finance-hourly-table thead th:first-child{z-index:4;background:#e8f0f8}.finance-hourly-table td.rate-low{color:#ef4056}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#334e68}.finance-hourly-table td.surplus-negative{color:#ef4056;background:#fff7f8}.finance-hourly-table td.surplus-low{color:#d97706}.finance-hourly-table td.surplus-good{color:#15803d}.finance-hourly-table tbody tr:hover td{background:#f5f9ff}.finance-hourly-table tbody tr:hover td:first-child{background:#edf5ff}.finance-hourly-empty{padding:54px 20px!important;color:#8290a3!important;text-align:center!important;background:#fff!important}
     .finance-daily-success-table tbody + tbody tr:first-child > *{border-top:2px solid #dfe7f0}
     .finance-daily-success-table td:first-child{position:static;min-width:82px;text-align:center;background:inherit;font-weight:inherit}
-    .finance-daily-success-table tbody.finance-date-even{--date-fill:#fff;--date-header:#dbe8f7}
-    .finance-daily-success-table tbody.finance-date-odd{--date-fill:#eaf3fc;--date-header:#c4d9ef}
+    .finance-daily-success-table tbody.finance-date-even{--date-fill:#fff;--date-header:#163858}
+    .finance-daily-success-table tbody.finance-date-odd{--date-fill:#eaf3fc;--date-header:#244e75}
     .finance-daily-success-table tbody.finance-date-even tr > *,
     .finance-daily-success-table tbody.finance-date-odd tr > *{background:var(--date-fill);color:#172b45}
-    .finance-daily-success-table .finance-daily-date-row th:first-child{background:var(--date-header);color:#172b45;border-top:3px solid #7897b9;font-weight:700}
+    .finance-daily-success-table .finance-daily-date-row th:first-child{position:static;background:var(--date-header);color:#fff;border-top:10px solid #fff;padding:10px 14px;text-align:left;font-size:.9rem;font-weight:700}
     .finance-daily-success-table th[scope="rowgroup"]{background:#f8fafc}
     .finance-hourly-table .surplus-average-row td{position:sticky;bottom:0;z-index:2;background:#eaf2fb!important;border-top:2px solid #b9cee5;color:#23364d;font-weight:700}.finance-hourly-table .surplus-average-row td:first-child{z-index:3;background:#dfeaf6!important}
     .finance-hourly-table td.rate-zero{color:#111827}.finance-hourly-table td.rate-low{color:#dc2626}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#15803d}.finance-hourly-rate{font-weight:700}.finance-hourly-table td.rate-zero .finance-hourly-rate{color:#111827!important}.finance-hourly-table td.rate-low .finance-hourly-rate{color:#dc2626!important}.finance-hourly-table td.rate-mid .finance-hourly-rate{color:#d97706!important}.finance-hourly-table td.rate-good .finance-hourly-rate{color:#15803d!important}.finance-hourly-trend{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;font-size:.58rem}.finance-hourly-trend-up{color:#16a34a}.finance-hourly-trend-down{color:#dc2626}.finance-hourly-page-title,.finance-hourly-page-title i{color:#111827!important}
@@ -6743,7 +6743,7 @@
           const visibleChannels = hasOther ? [...channels, '其他'] : channels;
           const span = visibleChannels.length;
           const dateHeader = startsDate ?
-            `<tr class="finance-daily-date-row"><th colspan="10">${esc(date)}</th></tr>` : '';
+            `<tr class="finance-daily-date-row"><th colspan="10"><i class="fas fa-calendar-days" aria-hidden="true"></i> <time datetime="${esc(date)}">${esc(date)}</time></th></tr>` : '';
           const band = dateIndex % 2 === 0 ? 'finance-date-even' : 'finance-date-odd';
           return `<tbody class="${band}">` + dateHeader + visibleChannels.map((channel, index) => {
             const channelRows = detail.filter(row => {
