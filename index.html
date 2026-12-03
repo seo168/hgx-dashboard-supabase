@@ -1492,6 +1492,9 @@
     .finance-hourly-panel{padding:18px;border:1px solid #dbe5f0;border-radius:14px;background:#fff;color:#334155;box-shadow:0 8px 24px rgba(15,23,42,.04)}
     .finance-hourly-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:14px}.finance-hourly-title{display:grid;gap:5px}.finance-hourly-title strong{font-size:.88rem;font-weight:600;color:#1f2937}.finance-hourly-title span{font-size:.7rem;color:#718096}.finance-hourly-tools{display:flex;align-items:flex-end;gap:8px}.finance-hourly-tools label{display:grid;gap:5px;font-size:.65rem;color:#718096}.finance-hourly-tools input{height:34px;padding:0 10px;border:1px solid #d7e1ec;border-radius:6px;background:#fafcff;color:#334155}.finance-hourly-tools button{height:34px;padding:0 13px;border:1px solid #5e84be;border-radius:6px;background:#5e84be;color:#fff;cursor:pointer}
     .finance-hourly-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.finance-hourly-meta span{padding:5px 9px;border:1px solid #e1e8f0;border-radius:6px;background:#f7f9fc;color:#64748b;font-size:.66rem}.finance-hourly-table-wrap{max-width:100%;overflow:auto;border:1px solid #dfe7f0;border-radius:9px}.finance-hourly-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}.finance-hourly-table th,.finance-hourly-table td{min-width:82px;height:38px;padding:7px 9px;border-right:1px solid #e7edf4;border-bottom:1px solid #e7edf4;text-align:center;font-size:.68rem;white-space:nowrap}.finance-hourly-table thead th{position:sticky;top:0;z-index:3;background:#edf3fa;color:#40536b;font-weight:600}.finance-hourly-table th:first-child,.finance-hourly-table td:first-child{position:sticky;left:0;z-index:2;min-width:125px;text-align:left;background:#f8fafc;color:#26364b;font-weight:600}.finance-hourly-table thead th:first-child{z-index:4;background:#e8f0f8}.finance-hourly-table td.rate-low{color:#ef4056}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#334e68}.finance-hourly-table td.surplus-negative{color:#ef4056;background:#fff7f8}.finance-hourly-table td.surplus-low{color:#d97706}.finance-hourly-table td.surplus-good{color:#15803d}.finance-hourly-table tbody tr:hover td{background:#f5f9ff}.finance-hourly-table tbody tr:hover td:first-child{background:#edf5ff}.finance-hourly-empty{padding:54px 20px!important;color:#8290a3!important;text-align:center!important;background:#fff!important}
+    .finance-daily-success-table tbody + tbody tr:first-child > *{border-top:2px solid #dfe7f0}
+    .finance-daily-success-table td:first-child{position:static;min-width:82px;text-align:center;background:inherit;font-weight:inherit}
+    .finance-daily-success-table th[scope="rowgroup"]{background:#f8fafc}
     .finance-hourly-table .surplus-average-row td{position:sticky;bottom:0;z-index:2;background:#eaf2fb!important;border-top:2px solid #b9cee5;color:#23364d;font-weight:700}.finance-hourly-table .surplus-average-row td:first-child{z-index:3;background:#dfeaf6!important}
     .finance-hourly-table td.rate-zero{color:#111827}.finance-hourly-table td.rate-low{color:#dc2626}.finance-hourly-table td.rate-mid{color:#d97706}.finance-hourly-table td.rate-good{color:#15803d}.finance-hourly-rate{font-weight:700}.finance-hourly-table td.rate-zero .finance-hourly-rate{color:#111827!important}.finance-hourly-table td.rate-low .finance-hourly-rate{color:#dc2626!important}.finance-hourly-table td.rate-mid .finance-hourly-rate{color:#d97706!important}.finance-hourly-table td.rate-good .finance-hourly-rate{color:#15803d!important}.finance-hourly-trend{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;font-size:.58rem}.finance-hourly-trend-up{color:#16a34a}.finance-hourly-trend-down{color:#dc2626}.finance-hourly-page-title,.finance-hourly-page-title i{color:#111827!important}
     .finance-hourly-table td.surplus-low{color:#dc2626!important;background:#fff7f7}.finance-hourly-table td.surplus-good{color:#15803d!important;background:#f5fff8}.surplus-value{color:inherit!important;font-weight:700}.surplus-trend{display:inline-flex;align-items:center;justify-content:center;margin-left:5px;font-size:.62rem}.surplus-trend-up{color:#16a34a}.surplus-trend-down{color:#dc2626}.surplus-trend-flat{color:#94a3b8}
@@ -2481,6 +2484,19 @@
           </div>
           <div class="finance-hourly-meta" id="financeHourlyMeta"></div>
           <div class="finance-hourly-table-wrap"><table class="finance-hourly-table"><thead id="financeHourlyHead"></thead><tbody id="financeHourlyBody"></tbody></table></div>
+        </div>
+        <div class="finance-hourly-panel" id="financeDailySuccess" style="display:none">
+          <div class="finance-hourly-filters">
+            <div class="finance-hourly-filter"><label for="financeDailySuccessDate">数据日期</label><input type="date" id="financeDailySuccessDate"></div>
+            <div class="finance-hourly-filter-actions"><button type="button" onclick="loadFinanceDailySuccess()"><i class="fas fa-magnifying-glass"></i> 查询</button></div>
+          </div>
+          <div class="finance-hourly-meta" id="financeDailySuccessStatus" role="status"></div>
+          <div class="finance-hourly-table-wrap">
+            <table id="financeDailySuccessTable" class="finance-hourly-table finance-daily-success-table">
+              <thead><tr><th scope="col">盘口</th><th scope="col">日期</th><th scope="col">总充值成功金额</th><th scope="col">渠道</th><th scope="col">总订单</th><th scope="col">成功</th><th scope="col">金额</th><th scope="col">成功率</th><th scope="col">金额占比</th><th scope="col">平均成功率</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
         <div class="finance-hourly-panel" id="payoutSurplusMatrix" style="display:none">
           <div class="finance-hourly-head"><div class="finance-hourly-title"><strong><i class="fas fa-percent"></i> 平台盈余率</strong><span>（总充值金额 − 总提现金额）÷ 总充值金额 × 100%</span></div></div>
@@ -4577,18 +4593,21 @@
       const systemTabs=document.getElementById('departmentFinanceSystemTabs');
       const dataLabel=module==='finance'&&dataIndex===3?'每个小时成功率':module==='payout'&&dataIndex===1?'盈余率':`数据${dataIndex}`;
       const isFinanceHourly=module==='finance'&&dataIndex===3;
+      const isFinanceDailySuccess=module==='finance'&&dataIndex===4;
+      document.getElementById('financeDailySuccess').style.display=isFinanceDailySuccess?'block':'none';
       const isPayoutSurplus=module==='payout'&&dataIndex===1;
-      if(systemTabs)systemTabs.style.display=module==='finance'&&dataIndex!==3?'inline-flex':'none';
+      if(systemTabs)systemTabs.style.display=module==='finance'&&!isFinanceHourly&&!isFinanceDailySuccess?'inline-flex':'none';
       const placeholderCard=document.getElementById('departmentPlaceholderCard'),hourlyMatrix=document.getElementById('financeHourlyMatrix'),surplusMatrix=document.getElementById('payoutSurplusMatrix');
-      if(placeholderCard)placeholderCard.style.display=isFinanceHourly||isPayoutSurplus?'none':'flex';
+      if(placeholderCard)placeholderCard.style.display=isFinanceHourly||isPayoutSurplus||isFinanceDailySuccess?'none':'flex';
       if(hourlyMatrix)hourlyMatrix.style.display=isFinanceHourly?'block':'none';
       if(surplusMatrix)surplusMatrix.style.display=isPayoutSurplus?'block':'none';
       if (title) {
-        title.innerHTML = `<i class="fas ${meta.icon}"></i> ${meta.label} · ${dataLabel}`;
+        title.innerHTML = `<i class="fas ${meta.icon}"></i> ${meta.label} · ${isFinanceDailySuccess?'印度盘口成功率合并':dataLabel}`;
         title.classList.toggle('finance-hourly-page-title',isFinanceHourly);
       }
       if (name) name.innerText = `${meta.label} ${dataLabel}`;
       if(isFinanceHourly)loadFinanceHourlyMatrix();
+      if(isFinanceDailySuccess)loadFinanceDailySuccess();
       if(isPayoutSurplus)loadPayoutSurplusMatrix();
       if(module==='finance')syncFinancePanelSystem();
     }
@@ -6648,6 +6667,67 @@
       if (s.includes('扫码')) return '扫码';
       if (s.includes('原生')) return '原生';
       return s || '其他';
+    }
+
+    let financeDailySuccessRequest = 0;
+
+    async function loadFinanceDailySuccess() {
+      const input = document.getElementById('financeDailySuccessDate');
+      const status = document.getElementById('financeDailySuccessStatus');
+      const table = document.getElementById('financeDailySuccessTable');
+      if (!input.value) input.value = getRelativeISODate(activeGlobalDate, 0);
+      const date = input.value;
+      const request = ++financeDailySuccessRequest;
+      const showMessage = message => {
+        Array.from(table.tBodies).forEach(body => body.remove());
+        table.insertAdjacentHTML('beforeend', `<tbody><tr><td colspan="10" class="finance-hourly-empty">${esc(message)}</td></tr></tbody>`);
+      };
+      status.textContent = '';
+      showMessage('正在读取数据…');
+
+      const platformOrder = ['66GAME','YYGAME','XX7','XX6','XX5','YY9','PE7','W5W','ZONO'];
+      const channels = ['唤醒','扫码','原生'];
+      const percent = (part, total) => fmtRate(total ? part / total * 100 : 0);
+      try {
+        const dailyRows = await fetchFinanceDateRange(date, date);
+        const rows = mapFinanceDailyRows(dailyRows.filter(row => platformOrder.includes(row.platform)
+          && (row.channel === 'ALL' || channels.includes(row.channel) || /^RECHARGE\|/i.test(row.channel))))
+          .filter(isFinanceRowReliable);
+        if (request !== financeDailySuccessRequest) return;
+        const platformRows = rows.filter(row => !channels.includes(getFinanceChannel(row))
+          || !rows.some(detail => getFinancePlatform(detail) === getFinancePlatform(row)
+            && /^RECHARGE\|/i.test(getFinanceChannel(detail))
+            && normalizeChannelName(getFinanceChannel(detail)) === getFinanceChannel(row)));
+        const summaryRows = getFinanceDepositSummaryRows(platformRows);
+        const groups = platformOrder.map(platform => {
+          const totals = summaryRows.filter(row => getFinancePlatform(row) === platform);
+          if (!totals.length) return '';
+          const amount = totals.reduce((sum, row) => sum + getFinanceAmount(row), 0);
+          const orders = totals.reduce((sum, row) => sum + getFinanceOrders(row), 0);
+          const success = totals.reduce((sum, row) => sum + getFinanceSuccess(row), 0);
+          const detail = platformRows.filter(row => getFinancePlatform(row) === platform
+            && getFinanceChannel(row) !== 'ALL');
+          return '<tbody>' + channels.map((channel, index) => {
+            const channelRows = detail.filter(row => normalizeChannelName(getFinanceChannel(row)) === channel);
+            const channelOrders = channelRows.reduce((sum, row) => sum + getFinanceOrders(row), 0);
+            const channelSuccess = channelRows.reduce((sum, row) => sum + getFinanceSuccess(row), 0);
+            const channelAmount = channelRows.reduce((sum, row) => sum + getFinanceAmount(row), 0);
+            const leading = index === 0 ? `<th scope="rowgroup" rowspan="3">${esc(platform)}</th><td rowspan="3">${esc(date)}</td><td rowspan="3">${fmtMoney(amount)}</td>` : '';
+            const trailing = index === 0 ? `<td rowspan="3">${percent(success, orders)}</td>` : '';
+            return `<tr>${leading}<td>${channel}</td><td>${fmtNumber(channelOrders)}</td><td>${fmtNumber(channelSuccess)}</td><td>${fmtMoney(channelAmount)}</td><td>${percent(channelSuccess, channelOrders)}</td><td>${percent(channelAmount, amount)}</td>${trailing}</tr>`;
+          }).join('') + '</tbody>';
+        }).filter(Boolean);
+
+        if (!groups.length) {
+          showMessage('该日期暂无充值数据');
+          return;
+        }
+        Array.from(table.tBodies).forEach(body => body.remove());
+        table.insertAdjacentHTML('beforeend', groups.join(''));
+        status.textContent = `${date} · ${groups.length} 个盘口`;
+      } catch (error) {
+        if (request === financeDailySuccessRequest) showMessage(`读取失败：${error.message || error}`);
+      }
     }
 
     function renderFinanceTable(rows) {
