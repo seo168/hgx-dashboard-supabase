@@ -2066,6 +2066,33 @@
     .inline-admin-content input:not([type=checkbox]),.inline-admin-content select{width:100%;padding:8px;border:1px solid #aebed3;border-radius:6px;background:white;color:#20354b}
     .inline-admin-content form button{align-self:end;padding:9px 16px;border:0;border-radius:6px;background:#1453b7;color:white;cursor:pointer}
     .inline-admin-content h1,.inline-admin-content h2,.inline-admin-content p{margin:8px 0}
+    .inline-admin-content:has(.role-table){max-width:none}
+    .role-toolbar,.role-permission-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
+    .role-toolbar label{min-width:min(260px,100%)}
+    .role-toolbar button,.role-actions button{padding:8px 13px;border:1px solid #b9cce5;border-radius:7px;background:#fff;color:#174e89;cursor:pointer}
+    .role-toolbar button{background:#1453b7;color:#fff;border-color:#1453b7}
+    .role-table-wrap{overflow:auto;border:1px solid #d8e4f1;border-radius:12px;background:#fff}
+    .role-table{width:100%;border-collapse:collapse;min-width:650px;text-align:left}
+    .role-table th,.role-table td{padding:12px 14px;border-bottom:1px solid #e1eaf3;vertical-align:middle}
+    .role-table thead th{background:#edf3f9;font-weight:650;color:#334e69}
+    .role-table td:nth-child(4){white-space:pre-wrap;overflow-wrap:anywhere}
+    .role-table tbody tr:last-child>*{border-bottom:0}
+    .role-count{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8f1ff;color:#164f91}
+    .role-actions{white-space:nowrap}
+    .role-actions button+button{margin-left:6px}
+    .role-dialog{width:min(92vw,530px);max-height:88vh;overflow:auto;padding:0;border:1px solid #d8e4f1;border-radius:15px;color:#20354b;background:#fff}
+    .role-dialog::backdrop{background:#0a1d36a6}
+    .inline-admin-content .role-dialog form{display:grid;grid-template-columns:1fr;gap:14px;margin:0;padding:22px;background:#fff;border:0}
+    .role-dialog textarea{padding:9px;border:1px solid #aebed3;border-radius:6px;font:inherit;resize:vertical}
+    .role-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+    .role-dialog-actions button[data-role-close]{background:#e9f0f8;color:#20354b}
+    .role-permissions-dialog{width:min(92vw,780px)}
+    .role-permission-toolbar{align-items:center;margin:0}
+    .role-permission-toolbar input{flex:1;min-width:150px}
+    .role-permissions{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:12px;border:1px solid #d8e4f1;border-radius:9px}
+    .inline-admin-content .role-permission{display:flex;align-items:center;gap:7px;padding:8px;background:#edf3f9;border-radius:6px;cursor:pointer}
+    .inline-admin-content [hidden]{display:none!important}
+
 </style>
 </head>
 
@@ -2209,7 +2236,7 @@
           <button onclick="toggleSideGroup('subaccounts')" class="side-menu-btn side-menu-parent"><i class="fas fa-user-gear"></i><span>子账号管理</span><i class="fas fa-chevron-down side-chevron"></i></button>
           <div class="side-nested-menu">
             <button type="button" class="side-nested-btn" id="btn-admin-history" onclick="openInlineAdmin('/subaccounts/history',this.id)"><i class="fas fa-clock-rotate-left"></i> 编辑历史</button>
-            <button type="button" class="side-nested-btn" id="btn-admin-access" onclick="openInlineAdmin('/subaccounts/access',this.id)"><i class="fas fa-shield-halved"></i> 访问类别</button>
+            <button type="button" class="side-nested-btn" id="btn-admin-access" onclick="openInlineAdmin('/subaccounts/access',this.id)"><i class="fas fa-shield-halved"></i> 角色权限管理</button>
             <button type="button" class="side-nested-btn" id="btn-admin-new" onclick="openInlineAdmin('/subaccounts/new',this.id)"><i class="fas fa-user-plus"></i> 新增子账号</button>
           </div>
         </div>
@@ -5007,6 +5034,55 @@
       }
     }
 
+    function updateRolePermissionCount(dialog) {
+      const boxes = [...dialog.querySelectorAll('input[name="module"]')];
+      const total = boxes.filter(box => box.checked).length;
+      dialog.querySelector('[data-permission-count]').textContent = `已选 ${total} / ${boxes.length}`;
+      dialog.querySelector('[data-permission-toggle]').textContent = total === boxes.length ? '取消全选' : '全选';
+    }
+
+    function handleRoleClick(event, panel) {
+      const button = event.target.closest('button');
+      if (!button) return false;
+      const action = button.dataset.roleOpen;
+      if (action) {
+        const row = button.closest('[data-role-row]');
+        const dialog = panel.querySelector(`[data-role-dialog="${action === 'permissions' ? 'permissions' : 'details'}"]`);
+        if (!dialog) return false;
+        const form = dialog.querySelector('form');
+        form.reset();
+        form.elements.original.value = row?.dataset.name || '';
+        if (action === 'permissions') {
+          dialog.querySelector('h2').textContent = `${row.dataset.name} · 权限编辑`;
+          const access = new Set(JSON.parse(row.dataset.modules));
+          form.querySelectorAll('input[name="module"]').forEach(box => {
+            box.checked = access.has(box.value);
+            box.closest('[data-permission-row]').hidden = false;
+          });
+          updateRolePermissionCount(dialog);
+        } else {
+          dialog.querySelector('h2').textContent = row ? '编辑角色' : '新增角色';
+          form.elements.namedItem('name').value = row?.dataset.name || '';
+          form.elements.description.value = row?.dataset.description || '';
+        }
+        dialog.showModal();
+        return true;
+      }
+      if (button.hasAttribute('data-role-close')) {
+        button.closest('dialog')?.close();
+        return true;
+      }
+      if (button.hasAttribute('data-permission-toggle')) {
+        const dialog = button.closest('dialog');
+        const boxes = [...dialog.querySelectorAll('input[name="module"]')];
+        const select = boxes.some(box => !box.checked);
+        boxes.forEach(box => {box.checked = select;});
+        updateRolePermissionCount(dialog);
+        return true;
+      }
+      return false;
+    }
+
     function openInlineAdmin(route, menuId) {
       if (!inlineAdminRoutes.has(route)) return;
       inlineAdminRoute = route;
@@ -5024,7 +5100,24 @@
         try { await requestInlineAdmin(inlineAdminRoute, form); }
         finally { if (button?.isConnected) button.disabled = false; }
       };
+      panel.oninput = event => {
+        const field = event.target;
+        if (field.matches('[data-role-filter]')) {
+          const query = field.value.trim().toLowerCase();
+          const rows = [...panel.querySelectorAll('[data-role-row]')];
+          rows.forEach(row => {row.hidden = !row.dataset.name.toLowerCase().includes(query);});
+          panel.querySelector('[data-role-empty]').hidden = rows.some(row => !row.hidden);
+        } else if (field.matches('[data-permission-filter]')) {
+          const query = field.value.trim().toLowerCase();
+          field.closest('dialog').querySelectorAll('[data-permission-row]').forEach(row => {
+            row.hidden = !row.textContent.toLowerCase().includes(query);
+          });
+        } else if (field.matches('[data-role-permissions] input[name="module"]')) {
+          updateRolePermissionCount(field.closest('dialog'));
+        }
+      };
       panel.onclick = event => {
+        if (handleRoleClick(event, panel)) return;
         const link = event.target.closest('a');
         const nextRoute = link?.getAttribute('href');
         if (!inlineAdminRoutes.has(nextRoute)) return;
