@@ -2059,7 +2059,14 @@
     .staff-submit-loading{cursor:wait!important;opacity:.82!important;pointer-events:none!important}.staff-submit-loading i{margin-right:5px}
     @media(max-width:620px){html body #overview #newStaffForm>.filter-group,html body #overview #staffEditForm>.filter-group{grid-template-columns:1fr!important;gap:6px!important}html body #overview #newStaffForm>.filter-group>label,html body #overview #staffEditForm>.filter-group>label{text-align:left!important}html body #overview #newStaffForm>.filter-group:last-child button,html body #overview #staffEditForm>.filter-group:last-child button{grid-column:1!important}}
     @media(max-width:1050px){.staff-inline-editor{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.staff-inline-editor{grid-template-columns:1fr}html body #overview #staffResignForm>.filter-group{grid-template-columns:1fr!important}html body #overview #staffResignForm label{text-align:left!important}html body #overview #staffResignForm>.filter-group:last-of-type button{grid-column:1!important}}
-  </style>
+
+    .inline-admin-content{padding:24px;max-width:1000px;margin:auto;color:#20354b}
+    .inline-admin-content form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:16px;background:#f3f7fb;border:1px solid #d8e4f1;border-radius:10px;margin:12px 0 24px}
+    .inline-admin-content label{display:grid;gap:5px}
+    .inline-admin-content input:not([type=checkbox]),.inline-admin-content select{width:100%;padding:8px;border:1px solid #aebed3;border-radius:6px;background:white;color:#20354b}
+    .inline-admin-content form button{align-self:end;padding:9px 16px;border:0;border-radius:6px;background:#1453b7;color:white;cursor:pointer}
+    .inline-admin-content h1,.inline-admin-content h2,.inline-admin-content p{margin:8px 0}
+</style>
 </head>
 
 <body class="auth-pending">
@@ -2201,16 +2208,19 @@
         <div class="side-menu-group" id="group-subaccounts">
           <button onclick="toggleSideGroup('subaccounts')" class="side-menu-btn side-menu-parent"><i class="fas fa-user-gear"></i><span>子账号管理</span><i class="fas fa-chevron-down side-chevron"></i></button>
           <div class="side-nested-menu">
-            <a class="side-nested-btn" style="text-decoration:none" href="http://127.0.0.1:17864/subaccounts/history" target="_blank" rel="noopener noreferrer"><i class="fas fa-clock-rotate-left"></i> 编辑历史</a>
-            <a class="side-nested-btn" style="text-decoration:none" href="http://127.0.0.1:17864/subaccounts/access" target="_blank" rel="noopener noreferrer"><i class="fas fa-shield-halved"></i> 访问类别</a>
-            <a class="side-nested-btn" style="text-decoration:none" href="http://127.0.0.1:17864/subaccounts/new" target="_blank" rel="noopener noreferrer"><i class="fas fa-user-plus"></i> 新增子账号</a>
+            <button type="button" class="side-nested-btn" id="btn-admin-history" onclick="openInlineAdmin('/subaccounts/history',this.id)"><i class="fas fa-clock-rotate-left"></i> 编辑历史</button>
+            <button type="button" class="side-nested-btn" id="btn-admin-access" onclick="openInlineAdmin('/subaccounts/access',this.id)"><i class="fas fa-shield-halved"></i> 访问类别</button>
+            <button type="button" class="side-nested-btn" id="btn-admin-new" onclick="openInlineAdmin('/subaccounts/new',this.id)"><i class="fas fa-user-plus"></i> 新增子账号</button>
           </div>
         </div>
-        <a href="http://127.0.0.1:17864/" target="_blank" rel="noopener noreferrer" class="side-menu-btn" style="text-decoration:none"><i class="fas fa-key"></i><span>采集账号管理</span></a>
+        <button type="button" id="btn-admin-crawler" onclick="openInlineAdmin('/',this.id)" class="side-menu-btn"><i class="fas fa-key"></i><span>采集账号管理</span></button>
       </div>
     </aside>
     <main class="container">
       <div class="glass-shell">
+        <section id="inlineAdmin" class="page-content">
+          <div id="inlineAdminContent" class="inline-admin-content" aria-live="polite"></div>
+        </section>
         <div id="home" class="page-content active">
           <section class="top-highlight-panel" aria-label="核心数据概览">
             <div class="home-summary-note" id="homeSummaryDate">-</div>
@@ -4955,6 +4965,71 @@
       renderHomeDashboard();
     }
 
+    const inlineAdminRoutes = new Set(['/', '/subaccounts/history', '/subaccounts/access', '/subaccounts/new']);
+    let inlineAdminRoute = '/';
+    let inlineAdminRequest = 0;
+
+    async function requestInlineAdmin(route, form) {
+      const panel = document.getElementById('inlineAdminContent');
+      const requestId = ++inlineAdminRequest;
+      try {
+        const {data: {session}} = await supabaseClient.auth.getSession();
+        if (!session) throw new Error('请重新登录 ABIWeb。');
+        const response = await fetch(`http://127.0.0.1:17864${route}`, {
+          method: form ? 'POST' : 'GET',
+          body: form ? new URLSearchParams(new FormData(form)) : undefined,
+          headers: {Authorization: `Bearer ${session.access_token}`},
+          credentials: 'omit',
+          redirect: 'error',
+          signal: AbortSignal.timeout(12000),
+        });
+        const html = await response.text();
+        if (requestId !== inlineAdminRequest) return;
+        if (response.status === 403) throw new Error('请使用 ABIWeb 管理员账号。');
+        const fragment = new DOMParser().parseFromString(html, 'text/html').querySelector('main');
+        if (!fragment) throw new Error('无法读取采集器设置。');
+        panel.replaceChildren(...fragment.childNodes);
+      } catch (error) {
+        if (requestId !== inlineAdminRequest) return;
+        const message = error instanceof TypeError ? '无法连接采集器。请在采集器所在的 Mac 上打开 ABIWeb，并允许本地网络连接。' : error.message;
+        if (form?.isConnected) {
+          const warning = document.createElement('p');
+          warning.setAttribute('role', 'alert');
+          warning.textContent = message;
+          form.prepend(warning);
+        } else {
+          panel.textContent = message;
+        }
+      }
+    }
+
+    function openInlineAdmin(route, menuId) {
+      if (!inlineAdminRoutes.has(route)) return;
+      inlineAdminRoute = route;
+      showPage('inlineAdmin', menuId);
+      document.querySelectorAll('.side-nested-btn.active').forEach(button => button.classList.remove('active'));
+      document.getElementById(menuId)?.classList.add('active');
+      document.getElementById('group-subaccounts')?.classList.toggle('open', route !== '/');
+      const panel = document.getElementById('inlineAdminContent');
+      panel.textContent = '正在读取设置…';
+      panel.onsubmit = async event => {
+        event.preventDefault();
+        const form = event.target;
+        const button = event.submitter;
+        if (button) button.disabled = true;
+        try { await requestInlineAdmin(inlineAdminRoute, form); }
+        finally { if (button?.isConnected) button.disabled = false; }
+      };
+      panel.onclick = event => {
+        const link = event.target.closest('a');
+        const nextRoute = link?.getAttribute('href');
+        if (!inlineAdminRoutes.has(nextRoute)) return;
+        event.preventDefault();
+        openInlineAdmin(nextRoute, 'btn-admin-' + nextRoute.split('/').at(-1));
+      };
+      requestInlineAdmin(route);
+    }
+
     function restoreDashboardPage() {
       const savedMenu = sessionStorage.getItem('hgx-dashboard-menu');
       if (!savedMenu || savedMenu === 'btn-home') return;
@@ -4982,7 +5057,7 @@
       if (page) page.classList.add('active');
       if (btn) btn.classList.add('active');
       if (pageId === 'home' || pageId === 'overview') document.querySelectorAll('.side-menu-group').forEach(item => item.classList.remove('open'));
-      document.getElementById('globalDateBar')?.classList.toggle('visible', pageId !== 'home' && pageId !== 'overview' && pageId !== 'mistake');
+      document.getElementById('globalDateBar')?.classList.toggle('visible', pageId !== 'home' && pageId !== 'overview' && pageId !== 'mistake' && pageId !== 'inlineAdmin');
       applyGlobalDate();
 
       if (pageId === 'home') {
