@@ -2151,7 +2151,6 @@
             <button onclick="openDepartmentData('finance',4)" id="sideDept-finance-4" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 数据4</button>
             <button onclick="openDepartmentData('finance',5)" id="sideDept-finance-5" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 数据5</button>
             <button onclick="openDepartmentData('finance',6)" id="sideDept-finance-6" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 盈余率</button>
-            <a href="http://127.0.0.1:17864/" target="_blank" rel="noopener noreferrer" class="side-nested-btn" style="text-decoration:none"><i class="fas fa-key"></i> 采集账号管理</a>
           </div>
         </div>
         <div class="side-menu-group department-menu-group" id="group-dept-payout">
@@ -2199,6 +2198,15 @@
             <button onclick="openAttendanceModule('wfh')" id="sideAttendance-wfh" class="side-nested-btn"><i class="fas fa-house-laptop"></i> 居家考勤</button>
           </div>
         </div>
+        <div class="side-menu-group" id="group-subaccounts">
+          <button onclick="toggleSideGroup('subaccounts')" class="side-menu-btn side-menu-parent"><i class="fas fa-user-gear"></i><span>子账号管理</span><i class="fas fa-chevron-down side-chevron"></i></button>
+          <div class="side-nested-menu">
+            <a class="side-nested-btn" style="text-decoration:none" href="http://127.0.0.1:17864/subaccounts/history" target="_blank" rel="noopener noreferrer"><i class="fas fa-clock-rotate-left"></i> 编辑历史</a>
+            <a class="side-nested-btn" style="text-decoration:none" href="http://127.0.0.1:17864/subaccounts/access" target="_blank" rel="noopener noreferrer"><i class="fas fa-shield-halved"></i> 访问类别</a>
+            <a class="side-nested-btn" style="text-decoration:none" href="http://127.0.0.1:17864/subaccounts/new" target="_blank" rel="noopener noreferrer"><i class="fas fa-user-plus"></i> 新增子账号</a>
+          </div>
+        </div>
+        <a href="http://127.0.0.1:17864/" target="_blank" rel="noopener noreferrer" class="side-menu-btn" style="text-decoration:none"><i class="fas fa-key"></i><span>采集账号管理</span></a>
       </div>
     </aside>
     <main class="container">
