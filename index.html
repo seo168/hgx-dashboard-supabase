@@ -2150,12 +2150,12 @@
             <button onclick="openDepartmentData('finance',3)" id="sideDept-finance-3" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 每个小时成功率</button>
             <button onclick="openDepartmentData('finance',4)" id="sideDept-finance-4" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 数据4</button>
             <button onclick="openDepartmentData('finance',5)" id="sideDept-finance-5" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 数据5</button>
+            <button onclick="openDepartmentData('finance',6)" id="sideDept-finance-6" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 盈余率</button>
           </div>
         </div>
         <div class="side-menu-group department-menu-group" id="group-dept-payout">
           <button onclick="openDepartmentMenu('payout')" id="btn-payout" class="side-menu-btn side-menu-parent"><i class="fas fa-money-bill-transfer"></i><span>出款</span><i class="fas fa-chevron-down side-chevron"></i></button>
           <div class="side-nested-menu">
-            <button onclick="openDepartmentData('payout',1)" id="sideDept-payout-1" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 盈余率</button>
             <button onclick="openDepartmentData('payout',2)" id="sideDept-payout-2" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 数据2</button>
             <button onclick="openDepartmentData('payout',3)" id="sideDept-payout-3" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 数据3</button>
             <button onclick="openDepartmentData('payout',4)" id="sideDept-payout-4" class="side-nested-btn"><i class="fas fa-chart-simple"></i> 数据4</button>
@@ -4612,12 +4612,12 @@
       const title = document.getElementById('departmentPlaceholderTitle');
       const name = document.getElementById('departmentPlaceholderName');
       const systemTabs=document.getElementById('departmentFinanceSystemTabs');
-      const dataLabel=module==='finance'&&dataIndex===3?'每个小时成功率':module==='payout'&&dataIndex===1?'盈余率':`数据${dataIndex}`;
+      const dataLabel=module==='finance'&&dataIndex===3?'每个小时成功率':module==='finance'&&dataIndex===6?'盈余率':`数据${dataIndex}`;
       const isFinanceHourly=module==='finance'&&dataIndex===3;
       const isFinanceDailySuccess=module==='finance'&&dataIndex===4;
       document.getElementById('financeDailySuccess').style.display=isFinanceDailySuccess?'block':'none';
-      const isPayoutSurplus=module==='payout'&&dataIndex===1;
-      if(systemTabs)systemTabs.style.display=module==='finance'&&!isFinanceHourly&&!isFinanceDailySuccess?'inline-flex':'none';
+      const isPayoutSurplus=module==='finance'&&dataIndex===6;
+      if(systemTabs)systemTabs.style.display=module==='finance'&&!isFinanceHourly&&!isFinanceDailySuccess&&!isPayoutSurplus?'inline-flex':'none';
       const placeholderCard=document.getElementById('departmentPlaceholderCard'),hourlyMatrix=document.getElementById('financeHourlyMatrix'),surplusMatrix=document.getElementById('payoutSurplusMatrix');
       if(placeholderCard)placeholderCard.style.display=isFinanceHourly||isPayoutSurplus||isFinanceDailySuccess?'none':'flex';
       if(hourlyMatrix)hourlyMatrix.style.display=isFinanceHourly?'block':'none';
