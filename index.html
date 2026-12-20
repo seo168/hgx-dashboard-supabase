@@ -2854,13 +2854,18 @@
       window.location.replace('https://seo168.github.io/hgx-dashboard-supabase/index.html');
     }
 
-    // Dashboard ini hanya boleh membaca data aplikasi dari Supabase.
+    // Application data comes from Supabase. The four settings routes use the local crawler.
+    const inlineAdminOrigin = 'http://127.0.0.1:17864';
+    const inlineAdminRoutes = new Set(['/', '/subaccounts/history', '/subaccounts/access', '/subaccounts/new']);
     const originalFetch = window.fetch.bind(window);
     window.fetch = (input, init) => {
       const url = typeof input === 'string' ? input : String(input?.url || '');
       if (/^https?:/i.test(url)) {
         const target = new URL(url, window.location.href);
-        const allowed = target.origin === window.location.origin || target.hostname === 'qsqnxmotgocesnmodmfz.supabase.co';
+        const method = String(init?.method || input?.method || 'GET').toUpperCase();
+        const localAdmin = target.origin === inlineAdminOrigin && inlineAdminRoutes.has(target.pathname) &&
+          !target.search && !target.hash && !target.username && !target.password && (method === 'GET' || method === 'POST');
+        const allowed = target.origin === window.location.origin || target.hostname === 'qsqnxmotgocesnmodmfz.supabase.co' || localAdmin;
         if (!allowed) return Promise.reject(new Error(`数据源已禁用：${target.hostname}`));
       }
       return originalFetch(input, init);
@@ -4965,7 +4970,6 @@
       renderHomeDashboard();
     }
 
-    const inlineAdminRoutes = new Set(['/', '/subaccounts/history', '/subaccounts/access', '/subaccounts/new']);
     let inlineAdminRoute = '/';
     let inlineAdminRequest = 0;
 
@@ -4975,7 +4979,7 @@
       try {
         const {data: {session}} = await supabaseClient.auth.getSession();
         if (!session) throw new Error('请重新登录 ABIWeb。');
-        const response = await fetch(`http://127.0.0.1:17864${route}`, {
+        const response = await fetch(`${inlineAdminOrigin}${route}`, {
           method: form ? 'POST' : 'GET',
           body: form ? new URLSearchParams(new FormData(form)) : undefined,
           headers: {Authorization: `Bearer ${session.access_token}`},
