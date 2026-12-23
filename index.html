@@ -2080,6 +2080,11 @@
     .role-count{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8f1ff;color:#164f91}
     .role-actions{white-space:nowrap}
     .role-actions button+button{margin-left:6px}
+    .inline-admin-content .account-row-form{display:inline-block;margin:0;padding:0;border:0;background:none}
+    .inline-admin-content .account-switch{background:#e9f0f8;color:#324d66;display:inline-flex;align-items:center;gap:7px}
+    .account-switch::before{content:"";width:28px;height:16px;border-radius:12px;background:radial-gradient(circle at 8px 50%,white 5px,transparent 5.5px) #64748b}
+    .account-switch[aria-checked="true"]::before{background:radial-gradient(circle at 20px 50%,white 5px,transparent 5.5px) #176344}
+    .inline-admin-content :disabled{opacity:.65;cursor:default}
     .role-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,530px);max-height:88vh;overflow:auto;padding:0;border:1px solid #d8e4f1;border-radius:15px;color:#20354b;background:#fff}
     .role-dialog::backdrop{background:#0a1d36a6}
     .inline-admin-content .role-dialog form{display:grid;grid-template-columns:1fr;gap:14px;margin:0;padding:22px;background:#fff;border:0}
@@ -5070,7 +5075,7 @@
           headers: {Authorization: `Bearer ${session.access_token}`},
           credentials: 'omit',
           redirect: 'error',
-          signal: AbortSignal.timeout(12000),
+          signal: AbortSignal.timeout(form ? 45000 : 15000),
         });
         const html = await response.text();
         if (requestId !== inlineAdminRequest) return;
@@ -5192,6 +5197,17 @@
       };
       panel.onclick = event => {
         if (handleRoleClick(event, panel)) return;
+        const accountAction = event.target.closest('[data-account-open]');
+        if (accountAction) {
+          const dialog = panel.querySelector(`[data-account-dialog="${accountAction.dataset.accountOpen}"]`);
+          const username = accountAction.closest('[data-account-row]').dataset.username;
+          const form = dialog.querySelector('form');
+          form.reset();
+          form.elements.username.value = username;
+          dialog.querySelector('h2').textContent = `${accountAction.textContent} · ${username}`;
+          dialog.showModal();
+          return;
+        }
         const link = event.target.closest('a');
         const nextRoute = link?.getAttribute('href');
         if (!inlineAdminRoutes.has(nextRoute)) return;

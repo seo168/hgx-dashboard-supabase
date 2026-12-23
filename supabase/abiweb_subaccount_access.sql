@@ -24,7 +24,10 @@ returns text[] language sql stable security definer set search_path = ''
 as $$
   select case when public.abiweb_is_scoped() then coalesce(
     (select r.modules from public.abiweb_roles as r
-     where r.id::text = auth.jwt() -> 'app_metadata' ->> 'abiweb_role_id'), array[]::text[]
+     where r.id::text = auth.jwt() -> 'app_metadata' ->> 'abiweb_role_id'
+       and exists (select 1 from auth.users u where u.id = auth.uid()
+                   and coalesce(u.banned_until, '-infinity'::timestamptz) <= now()
+                   and u.deleted_at is null)), array[]::text[]
   ) else null end;
 $$;
 revoke all on function public.abiweb_is_scoped() from public;
@@ -107,5 +110,11 @@ returns boolean language sql stable set search_path = ''
 as $$select true$$;
 revoke all on function public.abiweb_access_installed() from public, anon, authenticated;
 grant execute on function public.abiweb_access_installed() to service_role;
+
+create or replace function public.abiweb_account_controls_installed()
+returns boolean language sql stable set search_path = ''
+as $$select true$$;
+revoke all on function public.abiweb_account_controls_installed() from public, anon, authenticated;
+grant execute on function public.abiweb_account_controls_installed() to service_role;
 
 commit;
